@@ -1,0 +1,21 @@
+import { useState } from 'react'
+import { useFleetVehicles } from '../data'
+import { Vehicle } from '../types'
+import { VehicleMonitor } from './VehicleMonitor'
+import { Icon } from './Icon'
+
+export function FleetPage() {
+  const [monitorVehicle, setMonitorVehicle] = useState<Vehicle | null>(null)
+  const vehicles = useFleetVehicles()
+  const attentionVehicle = vehicles.find((vehicle) => vehicle.state === 'Needs attention')
+  const countByState = (state: string) => vehicles.filter((vehicle) => vehicle.state === state).length
+  const chargingVehicle = vehicles.find((vehicle) => vehicle.state === 'Charging')
+
+  return <div className="page fleet-page">
+    <div className="page-heading"><div><p className="eyebrow"><span className="live-dot" /> Live fleet data</p><h1>Fleet</h1><p className="subheading">Every vehicle, status, and operational detail in one place.</p></div><button className="primary-button"><Icon name="plus" />Add vehicle</button></div>
+    {attentionVehicle && <button className="fleet-attention-alert" onClick={() => setMonitorVehicle(attentionVehicle)}><span className="fleet-alert-icon"><Icon name="warning" /></span><span><strong>{attentionVehicle.id} needs attention</strong><small>Low battery and passenger-reported cabin issue · Open first-person view</small></span><Icon name="arrow" /></button>}
+    <section className="metrics-grid fleet-metrics"><div className="metric-card"><div className="metric-top"><span>Available vehicles</span><span className="metric-icon blue-bg"><Icon name="car" /></span></div><strong>{countByState('Available')}</strong><div className="metric-foot positive">Ready for trips <span>now</span></div></div><div className="metric-card"><div className="metric-top"><span>Charging</span><span className="metric-icon orange-bg">◷</span></div><strong>{countByState('Charging')}</strong><div className="metric-foot neutral">{chargingVehicle?.id ?? 'No vehicles'} <span>{chargingVehicle ? 'at charging station' : 'currently charging'}</span></div></div><div className="metric-card"><div className="metric-top"><span>Needs attention</span><span className="metric-icon yellow-bg"><Icon name="warning" /></span></div><strong>{countByState('Needs attention')}</strong><div className="metric-foot neutral">{attentionVehicle?.id ?? 'No vehicles'} <span>requiring assistance</span></div></div><div className="metric-card"><div className="metric-top"><span>On trip</span><span className="metric-icon green-bg"><Icon name="route" /></span></div><strong>{countByState('On trip')}</strong><div className="metric-foot positive">Passengers onboard <span>now</span></div></div></section>
+    <section className="panel fleet-panel fleet-full-panel"><div className="panel-heading"><div><h2>All vehicles</h2><p>Live operational data · Updated just now</p></div><div className="fleet-actions"><button className="secondary-button"><Icon name="filter" />Filter</button><button className="secondary-button">Export <Icon name="arrow" /></button></div></div><div className="table-wrap"><table className="full-fleet-table"><thead><tr><th>Vehicle</th><th>Location</th><th>Status</th><th>Battery</th><th>Speed</th><th>Passenger</th><th>Range</th><th>Trips today</th><th>Last update</th><th /></tr></thead><tbody>{vehicles.map((vehicle) => <tr key={vehicle.id}><td><div className="vehicle-name"><span className={`vehicle-avatar ${vehicle.color}`}>▰</span><strong>{vehicle.id}</strong>{vehicle.color === 'red' && <button className="assistance-badge attention-trigger" onClick={() => setMonitorVehicle(vehicle)} title="Open first-person view" aria-label={`Open first-person view for ${vehicle.id}`}>!</button>}</div></td><td>{vehicle.location}</td><td><span className={`status ${vehicle.color}`}><i />{vehicle.state}</span></td><td><div className="battery"><span><i style={{ width: `${vehicle.battery}%` }} className={vehicle.color} /></span>{vehicle.battery}%</div></td><td>{vehicle.speed} km/h</td><td>{vehicle.passenger}</td><td>{vehicle.range}</td><td>{vehicle.trips}</td><td>{vehicle.lastUpdate}</td><td><button className="row-more" aria-label={`More options for ${vehicle.id}`}><Icon name="more" /></button></td></tr>)}</tbody></table></div></section>
+    {monitorVehicle && <VehicleMonitor vehicle={monitorVehicle} onClose={() => setMonitorVehicle(null)} />}
+  </div>
+}

@@ -27,6 +27,14 @@ npm run dev
 Open the URL printed by Vite (normally
 [http://localhost:5173](http://localhost:5173)) in your browser.
 
+## Vehicle driving demo
+
+Each vehicle has its own route, position, heading, and numeric speed in km/h.
+Moving demo vehicles follow routes traced against `public/Road map.png`, cruise
+at up to 150 km/h, and slow to 135 or 120 km/h at sharper corners. This is a
+visualization simulation, not real-world route planning or autonomous driving
+control.
+
 ## Available scripts
 
 - `npm run dev` - start the Vite development server
